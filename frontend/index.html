@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NetSentinel - Cybersecurity Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&family=Fira+Code:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+
+    <!-- Top Bar -->
+    <header id="topbar">
+        <div class="topbar-left">
+            <div class="logo">
+                <i class="fas fa-shield-halved"></i>
+                <span class="logo-text">Net<span class="accent">Sentinel</span></span>
+            </div>
+        </div>
+        <div class="topbar-center">
+            <div class="interface-selector">
+                <label for="active-interface"><i class="fas fa-network-wired"></i></label>
+                <select id="active-interface">
+                    <option value="">Loading interfaces...</option>
+                </select>
+            </div>
+        </div>
+        <div class="topbar-right">
+            <div class="connection-status" id="connection-status">
+                <span class="status-dot disconnected"></span>
+                <span class="status-text">Disconnected</span>
+            </div>
+            <button class="btn btn-icon" id="toggle-learn" title="Toggle Learn Panel">
+                <i class="fas fa-graduation-cap"></i>
+            </button>
+            <button class="btn btn-icon" id="toggle-terminal" title="Toggle Terminal">
+                <i class="fas fa-terminal"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- Left Sidebar -->
+    <nav id="sidebar">
+        <ul class="nav-list">
+            <li class="nav-item active" data-panel="dashboard" title="Dashboard">
+                <i class="fas fa-gauge-high"></i>
+                <span class="nav-label">Dashboard</span>
+            </li>
+            <li class="nav-item" data-panel="scanner" title="Network Scanner">
+                <i class="fas fa-radar"></i>
+                <span class="nav-label">Scanner</span>
+            </li>
+            <li class="nav-item" data-panel="sniffer" title="Packet Sniffer">
+                <i class="fas fa-eye"></i>
+                <span class="nav-label">Sniffer</span>
+            </li>
+            <li class="nav-item" data-panel="arp" title="ARP Tools">
+                <i class="fas fa-arrows-split-up-and-left"></i>
+                <span class="nav-label">ARP Tools</span>
+            </li>
+            <li class="nav-item" data-panel="dns" title="DNS Tools">
+                <i class="fas fa-globe"></i>
+                <span class="nav-label">DNS Tools</span>
+            </li>
+            <li class="nav-item" data-panel="traffic" title="Traffic Monitor">
+                <i class="fas fa-chart-line"></i>
+                <span class="nav-label">Traffic</span>
+            </li>
+            <li class="nav-item" data-panel="osint" title="OSINT">
+                <i class="fas fa-magnifying-glass"></i>
+                <span class="nav-label">OSINT</span>
+            </li>
+            <li class="nav-item" data-panel="vuln" title="Vulnerability Scanner">
+                <i class="fas fa-bug"></i>
+                <span class="nav-label">Vuln Scanner</span>
+            </li>
+            <li class="nav-item" data-panel="crafter" title="Packet Crafter">
+                <i class="fas fa-hammer"></i>
+                <span class="nav-label">Pkt Crafter</span>
+            </li>
+            <li class="nav-item" data-panel="wifi" title="WiFi Tools">
+                <i class="fas fa-wifi"></i>
+                <span class="nav-label">WiFi Tools</span>
+            </li>
+            <li class="nav-item" data-panel="password" title="Password Tools">
+                <i class="fas fa-key"></i>
+                <span class="nav-label">Password</span>
+            </li>
+        </ul>
+    </nav>
+
+    <!-- Main Content Area -->
+    <main id="main-content">
+
+        <!-- Dashboard Panel -->
+        <div id="dashboard-panel" class="panel active">
+            <div class="panel-header">
+                <h2><i class="fas fa-gauge-high"></i> Dashboard</h2>
+            </div>
+            <div class="dashboard-cards">
+                <div class="card stat-card">
+                    <div class="card-icon"><i class="fas fa-laptop"></i></div>
+                    <div class="card-info">
+                        <span class="card-value" id="stat-devices">0</span>
+                        <span class="card-label">Devices Found</span>
+                    </div>
+                </div>
+                <div class="card stat-card">
+                    <div class="card-icon cyan"><i class="fas fa-box"></i></div>
+                    <div class="card-info">
+                        <span class="card-value" id="stat-packets">0</span>
+                        <span class="card-label">Packets Captured</span>
+                    </div>
+                </div>
+                <div class="card stat-card">
+                    <div class="card-icon warning"><i class="fas fa-spinner"></i></div>
+                    <div class="card-info">
+                        <span class="card-value" id="stat-operations">0</span>
+                        <span class="card-label">Active Operations</span>
+                    </div>
+                </div>
+                <div class="card stat-card">
+                    <div class="card-icon danger"><i class="fas fa-triangle-exclamation"></i></div>
+                    <div class="card-info">
+                        <span class="card-value" id="stat-alerts">0</span>
+                        <span class="card-label">Alerts</span>
+                    </div>
+                </div>
+            </div>
+            <div class="dashboard-grid">
+                <div class="card">
+                    <div class="card-header"><h3>System Information</h3></div>
+                    <div class="card-body" id="system-info">
+                        <div class="info-row"><span>Hostname:</span><span id="sys-hostname">--</span></div>
+                        <div class="info-row"><span>Platform:</span><span id="sys-platform">--</span></div>
+                        <div class="info-row"><span>Local IP:</span><span id="sys-ip">--</span></div>
+                        <div class="info-row"><span>MAC Address:</span><span id="sys-mac">--</span></div>
+                        <div class="info-row"><span>Gateway:</span><span id="sys-gateway">--</span></div>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-header"><h3>Network Interfaces</h3></div>
+                    <div class="card-body">
+                        <div class="table-container">
+                            <table id="interfaces-table">
+                                <thead>
+                                    <tr>
+                                        <th>Interface</th>
+                                        <th>IP Address</th>
+                                        <th>CIDR</th>
+                                        <th>Gateway</th>
+                                        <th>MAC</th>
+                                        <th>Hosts</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-header"><h3>Quick Actions</h3></div>
+                    <div class="card-body">
+                        <div class="quick-actions">
+                            <button class="btn btn-primary" onclick="NetSentinel.quickScan()"><i class="fas fa-radar"></i> Quick Scan</button>
+                            <button class="btn btn-secondary" onclick="NetSentinel.nav('sniffer')"><i class="fas fa-eye"></i> Start Sniffer</button>
+                            <button class="btn btn-secondary" onclick="NetSentinel.nav('traffic')"><i class="fas fa-chart-line"></i> Monitor Traffic</button>
+                            <button class="btn btn-warning" onclick="NetSentinel.nav('vuln')"><i class="fas fa-bug"></i> Vuln Scan</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-header"><h3>Recent Activity</h3></div>
+                    <div class="card-body">
+                        <div id="recent-activity" class="activity-list">
+                            <div class="activity-empty">No recent activity</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Scanner Panel -->
+        <div id="scanner-panel" class="panel">
+            <div class="panel-header">
+                <h2><i class="fas fa-radar"></i> Network Scanner</h2>
+            </div>
+            <div class="tool-controls">
+                <div class="input-group">
+                    <label for="scanner-target">Target IP / Range</label>
+                    <input type="text" id="scanner-target" placeholder="e.g. 192.168.1.0/24 or 192.168.1.1">
+                </div>
+                <div class="input-group">
+                    <label for="scanner-ports">Ports (for port scan)</label>
+                    <input type="text" id="scanner-ports" placeholder="e.g. 1-1024 or 22,80,443">
+                </div>
+                <div class="button-group">
+                    <button class="btn btn-primary" onclick="NetSentinel.scanner.arpScan()"><i class="fas fa-radar"></i> ARP Scan</button>
+                    <button class="btn btn-secondary" onclick="NetSentinel.scanner.portScan()"><i class="fas fa-door-open"></i> Port Scan</button>
+                    <button class="btn btn-secondary" onclick="NetSentinel.scanner.pingSweep()"><i class="fas fa-satellite-dish"></i> Ping Sweep</button>
+                    <button class="btn btn-secondary" onclick="NetSentinel.scanner.traceroute()"><i class="fas fa-route"></i> Traceroute</button>
+                </div>
+            </div>
+            <div class="progress-container hidden" id="scanner-progress">
+                <div class="progress-bar"><div class="progress-fill"></div></div>
+                <span class="progress-text">Scanning...</span>
+            </div>
+            <div class="results-area">
+                <div class="card">
+                    <div class="card-header"><h3>Scan Results</h3></div>
+                    <div class="card-body">
+                        <div class="table-container">
+                            <table id="scanner-results">
+                                <thead><tr><th>IP Address</th><th>MAC Address</th><th>Hostname</th><th>Vendor</th><th>Status</th></tr></thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                        <div class="empty-state" id="scanner-empty">Run a scan to see results</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sniffer Panel -->
+        <div id="sniffer-panel" class="panel">
+            <div class="panel-header">
+                <h2><i class="fas fa-eye"></i> Packet Sniffer</h2>
+                <div class="panel-actions">
+                    <span class="badge" id="sniffer-status">Stopped</span>
+                    <span class="packet-count">Packets: <strong id="sniffer-count">0</strong></span>
+                </div>
+            </div>
+            <div class="tool-controls">
+                <div class="input-group">
+                    <label for="sniffer-interface">Interface</label>
+                    <select id="sniffer-interface">
+                        <option value="">Select interface...</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label for="sniffer-filter">BPF Filter</label>
+                    <input type="text" id="sniffer-filter" placeholder="e.g. tcp port 80, icmp, host 192.168.1.1">
+                </div>
+                <div class="input-group">
+                    <label for="sniffer-count-input">Packet Count (0=unlimited)</label>
+                    <input type="number" id="sniffer-count-input" value="0" min="0">
+                </div>
+                <div class="button-group">
+                    <button class="btn btn-primary" id="sniffer-start" onclick="NetSentinel.sniffer.start()"><i class="fas fa-play"></i> Start Capture</button>
+                    <button class="btn btn-danger" id="sniffer-stop" onclick="NetSentinel.sniffer.stop()" disabled><i class="fas fa-stop"></i> Stop</button>
+                    <button class="btn btn-secondary" onclick="NetSentinel.sniffer.clear()"><i class="fas fa-trash"></i> Clear</button>
+                </div>
+            </div>
+            <div class="results-area">
+                <div class="card">
+                    <div class="card-body no-padding">
+                        <div class="table-container sniffer-table-wrap">
+                            <table id="sniffer-results">
+                                <thead>
+                                    <tr>
+                                        <th>#</th>
+                                        <th>Timestamp</th>
+                                        <th>Source</th>
+                                        <th>Destination</th>
+                                        <th>Protocol</th>
+                                        <th>Length</th>
+                                        <th>Info</th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ARP Panel -->
+        <div id="arp-panel" class="panel">
+            <div class="panel-header">
+                <h2><i class="fas fa-arrows-split-up-and-left"></i> ARP Tools</h2>
+                <div class="panel-actions">
+                    <span class="badge" id="arp-spoof-status">Spoof: Inactive</span>
+                    <span class="badge" id="arp-block-status">Block: Inactive</span>
+                </div>
+            </div>
+            <div class="tool-controls">
+                <div class="input-group">
+                    <label for="arp-target">Target IP</label>
+                    <input type="text" id="arp-target" placeholder="e.g. 192.168.1.100">
+                </div>
+                <div class="input-group">
+                    <label for="arp-gateway">Gateway IP</label>
+                    <input type="text" id="arp-gateway" placeholder="e.g. 192.168.1.1">
+                </div>
+                <div class="button-group">
+                    <button class="btn btn-primary" onclick="NetSentinel.arp.loadTable()"><i class="fas fa-table"></i> Load ARP Table</button>
+                    <button class="btn btn-warning" onclick="NetSentinel.arp.startSpoof()"><i class="fas fa-mask"></i> Start Spoof</button>
+                    <button class="btn btn-danger" onclick="NetSentinel.arp.stopSpoof()"><i class="fas fa-ban"></i> Stop Spoof</button>
+                    <button class="btn btn-danger" onclick="NetSentinel.arp.blockDevice()"><i class="fas fa-shield-halved"></i> Block Device</button>
+                    <button class="btn btn-success" onclick="NetSentinel.arp.unblockDevice()"><i class="fas fa-lock-open"></i> Unblock Device</button>
+                </div>
+            </div>
+            <!-- Active Operations Status -->
+            <div id="arp-active-ops" class="arp-active-ops hidden">
+                <div class="card">
+                    <div class="card-header"><h3>Active ARP Operations</h3></div>
+                    <div class="card-body">
+                        <div id="arp-ops-list"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="results-area">
+                <div class="card">
+                    <div class="card-header"><h3>ARP Table</h3></div>
+                    <div class="card-body">
+                        <div class="table-container">
+                            <table id="arp-table">
+                                <thead><tr><th>IP Address</th><th>MAC Address</th><th>Interface</th><th>Type</th></tr></thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                        <div class="empty-state" id="arp-empty">Click "Load ARP Table" to view entries</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- DNS Panel -->
+        <div id="dns-panel" class="panel">
+            <div class="panel-header">
+                <h2><i class="fas fa-globe"></i> DNS Tools</h2>
+            </div>
+            <div class="tool-controls">
+                <div class="input-group">
+                    <label for="dns-domain">Domain / IP</label>
+                    <input type="text" id="dns-domain" placeholder="e.g. example.com or 8.8.8.8">
+                </div>
+                <div class="input-group">
+                    <label for="dns-type">Record Type</label>
+                    <select id="dns-type">
+                        <option value="A">A</option>
+                        <option value="AAAA">AAAA</option>
+                        <option value="MX">MX</option>
+                        <option value="NS">NS</option>
+                        <option value="TXT">TXT</option>
+                        <option value="CNAME">CNAME</option>
+                        <option value="SOA">SOA</option>
+                        <option value="ANY">ANY</option>
+                    </select>
+                </div>
+                <div class="button-group">
+                    <button class="btn btn-primary" onclick="NetSentinel.dns.lookup()"><i class="fas fa-search"></i> DNS Lookup</button>
+                    <button class="btn btn-secondary" onclick="NetSentinel.dns.reverseLookup()"><i class="fas fa-arrows-rotate"></i> Reverse Lookup</button>
+                    <button class="btn btn-secondary" onclick="NetSentinel.dns.zoneTransfer()"><i class="fas fa-download"></i> Zone Transfer</button>
+                    <button class="btn btn-secondary" onclick="NetSentinel.dns.enumSubdomains()"><i class="fas fa-sitemap"></i> Subdomain Enum</button>
+                </div>
+            </div>
+            <div class="results-area">
+                <div class="card">
+                    <div class="card-header"><h3>DNS Results</h3></div>
+                    <div class="card-body">
+                        <div id="dns-results" class="results-display"></div>
+                        <div class="empty-state" id="dns-empty">Perform a DNS query to see results</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Traffic Panel -->
+        <div id="traffic-panel" class="panel">
+            <div class="panel-header">
+                <h2><i class="fas fa-chart-line"></i> Traffic Monitor</h2>
+                <div class="panel-actions">
+                    <span class="badge" id="traffic-status">Inactive</span>
+                </div>
+            </div>
+            <div class="tool-controls">
+                <div class="input-group">
+                    <label for="traffic-interface">Interface</label>
+                    <select id="traffic-interface">
+                        <option value="">Select interface...</option>
+                    </select>
+                </div>
+                <div class="button-group">
+                    <button class="btn btn-primary" id="traffic-start" onclick="NetSentinel.traffic.startMonitoring()"><i class="fas fa-play"></i> Start Monitoring</button>
+                    <button class="btn btn-danger" id="traffic-stop" onclick="NetSentinel.traffic.stopMonitoring()" disabled><i class="fas fa-stop"></i> Stop</button>
+                    <button class="btn btn-secondary" onclick="NetSentinel.traffic.loadConnections()"><i class="fas fa-link"></i> Active Connections</button>
+                </div>
+            </div>
+            <div class="results-area">
+                <div class="dashboard-grid">
+                    <div class="card">
+                        <div class="card-header"><h3>Bandwidth</h3></div>
+                        <div class="card-body">
+                            <div id="bandwidth-chart" class="chart-container">
+                                <div class="chart-bars" id="bandwidth-bars"></div>
+                                <div class="chart-labels">
+                                    <span>TX: <strong id="tx-rate">0 B/s</strong></span>
+                                    <span>RX: <strong id="rx-rate">0 B/s</strong></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header"><h3>Top Talkers</h3></div>
+                        <div class="card-body">
+                            <div id="top-talkers" class="top-talkers-list">
+                                <div class="empty-state">No data yet</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-header"><h3>Active Connections</h3></div>
+                    <div class="card-body">
+                        <div class="table-container">
+                            <table id="connections-table">
+                                <thead><tr><th>Protocol</th><th>Local Address</th><th>Remote Address</th><th>Status</th><th>PID</th></tr></thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- OSINT Panel -->
+        <div id="osint-panel" class="panel">
+            <div class="panel-header">
+                <h2><i class="fas fa-magnifying-glass"></i> OSINT</h2>
+            </div>
+            <div class="tool-controls">
+                <div class="input-group">
+                    <label for="osint-target">Target (domain, IP, or URL)</label>
+                    <input type="text" id="osint-target" placeholder="e.g. example.com, 1.2.3.4, https://example.com">
+                </div>
+                <div class="button-group">
+                    <button class="btn btn-primary" onclick="NetSentinel.osint.whois()"><i class="fas fa-id-card"></i> WHOIS</button>
+                    <button class="btn btn-secondary" onclick="NetSentinel.osint.headers()"><i class="fas fa-heading"></i> HTTP Headers</button>
+                    <button class="btn btn-secondary" onclick="NetSentinel.osint.subdomains()"><i class="fas fa-sitemap"></i> Subdomains</button>
+                    <button class="btn btn-secondary" onclick="NetSentinel.osint.geolocate()"><i class="fas fa-map-marker-alt"></i> Geolocation</button>
+                </div>
+            </div>
+            <div class="results-area">
+                <div class="card">
+                    <div class="card-header"><h3>OSINT Results</h3></div>
+                    <div class="card-body">
+                        <div id="osint-results" class="results-display"></div>
+                        <div class="empty-state" id="osint-empty">Run an OSINT query to see results</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Vulnerability Scanner Panel -->
+        <div id="vuln-panel" class="panel">
+            <div class="panel-header">
+                <h2><i class="fas fa-bug"></i> Vulnerability Scanner</h2>
+            </div>
+            <div class="tool-controls">
+                <div class="input-group">
+                    <label for="vuln-target">Target (IP or URL)</label>
+                    <input type="text" id="vuln-target" placeholder="e.g. 192.168.1.1 or https://example.com">
+                </div>
+                <div class="input-group">
+                    <label for="vuln-port">Port</label>
+                    <input type="number" id="vuln-port" placeholder="e.g. 443" value="443">
+                </div>
+                <div class="button-group">
+                    <button class="btn btn-primary" onclick="NetSentinel.vuln.bannerGrab()"><i class="fas fa-flag"></i> Banner Grab</button>
+                    <button class="btn btn-secondary" onclick="NetSentinel.vuln.sslCheck()"><i class="fas fa-lock"></i> SSL Check</button>
+                    <button class="btn btn-secondary" onclick="NetSentinel.vuln.securityHeaders()"><i class="fas fa-shield-halved"></i> Security Headers</button>
+                    <button class="btn btn-warning" onclick="NetSentinel.vuln.dirScan()"><i class="fas fa-folder-open"></i> Dir Scan</button>
+                </div>
+            </div>
+            <div class="progress-container hidden" id="vuln-progress">
+                <div class="progress-bar"><div class="progress-fill"></div></div>
+                <span class="progress-text">Scanning...</span>
+            </div>
+            <div class="results-area">
+                <div class="card">
+                    <div class="card-header"><h3>Vulnerability Results</h3></div>
+                    <div class="card-body">
+                        <div id="vuln-results" class="results-display"></div>
+                        <div class="empty-state" id="vuln-empty">Run a vulnerability check to see results</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Packet Crafter Panel -->
+        <div id="crafter-panel" class="panel">
+            <div class="panel-header">
+                <h2><i class="fas fa-hammer"></i> Packet Crafter</h2>
+            </div>
+            <div class="tool-controls">
+                <div class="input-group">
+                    <label for="crafter-type">Packet Type</label>
+                    <select id="crafter-type" onchange="NetSentinel.crafter.updateFields()">
+                        <option value="tcp">TCP</option>
+                        <option value="udp">UDP</option>
+                        <option value="icmp">ICMP</option>
+                        <option value="arp">ARP</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label for="crafter-dst-ip">Destination IP</label>
+                    <input type="text" id="crafter-dst-ip" placeholder="e.g. 192.168.1.1">
+                </div>
+                <div class="input-group" id="crafter-port-group">
+                    <label for="crafter-dst-port">Destination Port</label>
+                    <input type="number" id="crafter-dst-port" placeholder="e.g. 80" value="80">
+                </div>
+                <div class="input-group" id="crafter-flags-group">
+                    <label>TCP Flags</label>
+                    <div class="checkbox-group">
+                        <label class="checkbox-label"><input type="checkbox" name="tcp-flag" value="S"> SYN</label>
+                        <label class="checkbox-label"><input type="checkbox" name="tcp-flag" value="A"> ACK</label>
+                        <label class="checkbox-label"><input type="checkbox" name="tcp-flag" value="F"> FIN</label>
+                        <label class="checkbox-label"><input type="checkbox" name="tcp-flag" value="R"> RST</label>
+                        <label class="checkbox-label"><input type="checkbox" name="tcp-flag" value="P"> PSH</label>
+                        <label class="checkbox-label"><input type="checkbox" name="tcp-flag" value="U"> URG</label>
+                    </div>
+                </div>
+                <div class="input-group">
+                    <label for="crafter-payload">Payload</label>
+                    <textarea id="crafter-payload" rows="3" placeholder="Optional payload data..."></textarea>
+                </div>
+                <div class="button-group">
+                    <button class="btn btn-primary" onclick="NetSentinel.crafter.send()"><i class="fas fa-paper-plane"></i> Send Packet</button>
+                </div>
+            </div>
+            <div class="results-area">
+                <div class="card">
+                    <div class="card-header"><h3>Response</h3></div>
+                    <div class="card-body">
+                        <div id="crafter-results" class="results-display"></div>
+                        <div class="empty-state" id="crafter-empty">Craft and send a packet to see the response</div>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-header"><h3>TCP Flags Reference</h3></div>
+                    <div class="card-body">
+                        <div class="flags-reference">
+                            <div class="flag-item"><span class="flag-code">SYN (S)</span> - Synchronize sequence numbers (connection init)</div>
+                            <div class="flag-item"><span class="flag-code">ACK (A)</span> - Acknowledgment field is significant</div>
+                            <div class="flag-item"><span class="flag-code">FIN (F)</span> - No more data from sender (close connection)</div>
+                            <div class="flag-item"><span class="flag-code">RST (R)</span> - Reset the connection</div>
+                            <div class="flag-item"><span class="flag-code">PSH (P)</span> - Push function (deliver data immediately)</div>
+                            <div class="flag-item"><span class="flag-code">URG (U)</span> - Urgent pointer field is significant</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- WiFi Panel -->
+        <div id="wifi-panel" class="panel">
+            <div class="panel-header">
+                <h2><i class="fas fa-wifi"></i> WiFi Tools</h2>
+            </div>
+            <div class="tool-controls">
+                <div class="input-group">
+                    <label for="wifi-interface">Wireless Interface</label>
+                    <select id="wifi-interface">
+                        <option value="">Select interface...</option>
+                    </select>
+                </div>
+                <div class="button-group">
+                    <button class="btn btn-primary" onclick="NetSentinel.wifi.scanInterfaces()"><i class="fas fa-sync"></i> Refresh Interfaces</button>
+                    <button class="btn btn-secondary" onclick="NetSentinel.wifi.scanAPs()"><i class="fas fa-tower-broadcast"></i> Scan Access Points</button>
+                </div>
+            </div>
+            <div class="results-area">
+                <div class="card">
+                    <div class="card-header"><h3>Wireless Interfaces</h3></div>
+                    <div class="card-body">
+                        <div class="table-container">
+                            <table id="wifi-interfaces-table">
+                                <thead><tr><th>Interface</th><th>Driver</th><th>Mode</th><th>Status</th></tr></thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-header"><h3>Access Points</h3></div>
+                    <div class="card-body">
+                        <div class="table-container">
+                            <table id="wifi-ap-table">
+                                <thead><tr><th>SSID</th><th>BSSID</th><th>Channel</th><th>Signal</th><th>Encryption</th></tr></thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                        <div class="empty-state" id="wifi-empty">Scan for access points to see results</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Password Panel -->
+        <div id="password-panel" class="panel">
+            <div class="panel-header">
+                <h2><i class="fas fa-key"></i> Password Tools</h2>
+            </div>
+            <div class="tool-sections">
+                <div class="card">
+                    <div class="card-header"><h3>Hash Identifier</h3></div>
+                    <div class="card-body">
+                        <div class="tool-controls inline">
+                            <div class="input-group flex-grow">
+                                <input type="text" id="hash-input" placeholder="Paste a hash to identify...">
+                            </div>
+                            <button class="btn btn-primary" onclick="NetSentinel.password.identify()"><i class="fas fa-fingerprint"></i> Identify</button>
+                        </div>
+                        <div id="hash-identify-results" class="results-display"></div>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-header"><h3>Password Strength Checker</h3></div>
+                    <div class="card-body">
+                        <div class="tool-controls inline">
+                            <div class="input-group flex-grow">
+                                <input type="text" id="password-input" placeholder="Enter password to check..." oninput="NetSentinel.password.liveStrength()">
+                            </div>
+                            <button class="btn btn-primary" onclick="NetSentinel.password.checkStrength()"><i class="fas fa-shield-halved"></i> Check</button>
+                        </div>
+                        <div id="password-strength-bar" class="strength-bar-container hidden">
+                            <div class="strength-bar"><div class="strength-fill"></div></div>
+                            <span class="strength-text"></span>
+                        </div>
+                        <div id="password-strength-results" class="results-display"></div>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-header"><h3>Hash Generator</h3></div>
+                    <div class="card-body">
+                        <div class="tool-controls inline">
+                            <div class="input-group flex-grow">
+                                <input type="text" id="hash-gen-input" placeholder="Text to hash...">
+                            </div>
+                            <div class="input-group">
+                                <select id="hash-algorithm">
+                                    <option value="md5">MD5</option>
+                                    <option value="sha1">SHA-1</option>
+                                    <option value="sha256">SHA-256</option>
+                                    <option value="sha512">SHA-512</option>
+                                </select>
+                            </div>
+                            <button class="btn btn-primary" onclick="NetSentinel.password.generate()"><i class="fas fa-hashtag"></i> Hash</button>
+                        </div>
+                        <div id="hash-gen-results" class="results-display"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Loading Overlay -->
+        <div class="loading-overlay hidden" id="loading-overlay">
+            <div class="spinner"></div>
+            <span>Processing...</span>
+        </div>
+
+    </main>
+
+    <!-- Right Sidebar - Learn Panel -->
+    <aside id="learn-panel" class="collapsed">
+        <div class="learn-header">
+            <h3><i class="fas fa-graduation-cap"></i> Learn</h3>
+            <button class="btn btn-icon btn-sm" onclick="NetSentinel.learn.toggle()"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="learn-content" id="learn-content">
+            <div class="learn-placeholder">
+                <i class="fas fa-book-open"></i>
+                <p>Select a tool to view educational content about it.</p>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Bottom Panel - Terminal -->
+    <div id="terminal-panel" class="collapsed">
+        <div class="terminal-header">
+            <div class="terminal-title">
+                <i class="fas fa-terminal"></i>
+                <span>Terminal Output</span>
+                <span class="terminal-line-count" id="terminal-line-count">0 lines</span>
+            </div>
+            <div class="terminal-actions">
+                <button class="btn btn-icon btn-sm" onclick="NetSentinel.terminal.clear()" title="Clear"><i class="fas fa-trash"></i></button>
+                <button class="btn btn-icon btn-sm" onclick="NetSentinel.terminal.toggle()" title="Toggle"><i class="fas fa-chevron-down"></i></button>
+            </div>
+        </div>
+        <div class="terminal-body" id="terminal-body">
+            <div class="terminal-output" id="terminal-output"></div>
+        </div>
+    </div>
+
+    <!-- Modal Overlay -->
+    <div class="modal-overlay hidden" id="modal-overlay">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 id="modal-title">Details</h3>
+                <button class="btn btn-icon btn-sm" onclick="NetSentinel.closeModal()"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="modal-body" id="modal-body"></div>
+        </div>
+    </div>
+
+    <script src="/static/js/app.js"></script>
+</body>
+</html>
